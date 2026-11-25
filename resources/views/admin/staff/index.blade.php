@@ -969,11 +969,12 @@
         }
     });
 
-    function openEditEmployeeModal(id, name, phone, address, isActive, notes) {
+    function openEditEmployeeModal(id, name, phone, address, openingBalance, isActive, notes) {
         document.getElementById('editEmployeeForm').action = `{{ url('admin/staff/employees') }}/${id}`;
         document.getElementById('editEmpName').value = name;
         document.getElementById('editEmpPhone').value = phone;
         document.getElementById('editEmpAddress').value = address;
+        document.getElementById('editEmpOpeningBalance').value = openingBalance;
         document.getElementById('editEmpActive').value = isActive;
         document.getElementById('editEmpNotes').value = notes;
         new bootstrap.Modal(document.getElementById('editEmployeeModal')).show();
