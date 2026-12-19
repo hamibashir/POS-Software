@@ -150,7 +150,7 @@ class PosController extends Controller
             'cart.*.quantity'         => ['required', 'numeric', 'gt:0'],
             'cart.*.unit_price'       => ['required', 'numeric', 'min:0'],
             'cart.*.discount_amount'  => ['nullable', 'numeric', 'min:0'],
-            'payment_method'          => ['required', 'in:cash,card,credit'],
+            'payment_method'          => ['required', 'in:cash,card,credit,online_transfer'],
             'paid_amount'             => ['required', 'numeric', 'min:0'],
             'discount_amount'         => ['nullable', 'numeric', 'min:0'],
             'customer_name'           => ['nullable', 'string', 'max:150'],

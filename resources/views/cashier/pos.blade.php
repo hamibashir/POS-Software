@@ -800,7 +800,7 @@
     /* Payment Methods */
     .pay-tabs {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: repeat(4, 1fr);
         gap: 8px;
     }
     .pay-tab-btn {
@@ -1321,6 +1321,10 @@
                         <span class="material-symbols-outlined si">account_balance_wallet</span>
                         Credit
                     </button>
+                    <button type="button" class="pay-tab-btn" data-method="online_transfer" onclick="selectPayment('online_transfer')">
+                        <span class="material-symbols-outlined si">account_balance</span>
+                        Online Transfer
+                    </button>
                 </div>
 
                 {{-- Cash Payment Controls --}}
@@ -1405,6 +1409,14 @@
                     <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#0369a1; display:flex; align-items:center; gap:8px;">
                         <span class="material-symbols-outlined" style="font-size:20px;">credit_card</span>
                         <div>Swipe card on bank POS terminal. Paid amount is matched automatically.</div>
+                    </div>
+                </div>
+
+                {{-- Online Transfer Info Note --}}
+                <div id="onlineTransferControls" style="display:none; margin-top:10px;">
+                    <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#0369a1; display:flex; align-items:center; gap:8px;">
+                        <span class="material-symbols-outlined" style="font-size:20px;">account_balance</span>
+                        <div>Verify bank / online transfer receipt. Paid amount is matched automatically.</div>
                     </div>
                 </div>
             </div>
@@ -2657,7 +2669,7 @@ function updateTotals() {
     document.getElementById('taxDisplay').textContent   = 'Rs. 0.00';
     document.getElementById('cartTotal').textContent    = formatRs(currentGrandTotal);
 
-    if (paymentMethod === 'card') {
+    if (paymentMethod === 'card' || paymentMethod === 'online_transfer') {
         paidInput.value = currentGrandTotal.toFixed(2);
     }
     if (paymentMethod === 'credit') {
@@ -2894,14 +2906,16 @@ function selectPayment(method) {
 
     const cashControls = document.getElementById('cashControls');
     const cardControls = document.getElementById('cardControls');
+    const onlineControls = document.getElementById('onlineTransferControls');
     const star         = document.getElementById('custRequiredStar');
     const hint         = document.getElementById('custOptionalHint');
 
     cashControls.style.display = method === 'cash' ? 'block' : 'none';
     cardControls.style.display = method === 'card' ? 'block' : 'none';
+    if (onlineControls) onlineControls.style.display = method === 'online_transfer' ? 'block' : 'none';
 
     if (star) star.style.display = method === 'credit' ? 'inline' : 'none';
-    if (hint) hint.textContent   = method === 'credit' ? '(Required for Credit Sale)' : '(Optional for ' + (method === 'card' ? 'Card' : 'Cash') + ' Sale)';
+    if (hint) hint.textContent   = method === 'credit' ? '(Required for Credit Sale)' : '(Optional for ' + (method === 'card' ? 'Card' : (method === 'online_transfer' ? 'Online Transfer' : 'Cash')) + ' Sale)';
 
     if (method === 'credit') {
         paidInput.value = '0.00';
@@ -2910,7 +2924,7 @@ function selectPayment(method) {
             const input = document.getElementById('customerSearchInput');
             if (input && !selectedCustomer) input.focus();
         }, 50);
-    } else if (method === 'card') {
+    } else if (method === 'card' || method === 'online_transfer') {
         paidInput.value = currentGrandTotal.toFixed(2);
         renderSelectedCustomerCard();
     } else {
@@ -2972,7 +2986,7 @@ async function completeSale() {
                     discount_amount: 0
                 })),
                 payment_method: paymentMethod,
-                paid_amount:    paymentMethod === 'card' ? currentGrandTotal : (paymentMethod === 'credit' ? parseCleanNumber(paidInput.value || 0) : paid),
+                paid_amount:    (paymentMethod === 'card' || paymentMethod === 'online_transfer') ? currentGrandTotal : (paymentMethod === 'credit' ? parseCleanNumber(paidInput.value || 0) : paid),
                 discount_amount: discount,
                 employee_id:    selectedEmpId,
                 customer_name:  selectedCustomer ? selectedCustomer.name : (document.getElementById('customerName').value.trim() || 'Walk-in Customer'),

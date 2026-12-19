@@ -41,6 +41,7 @@
     .pay-cash   { background:#d1fae5; color:#065f46; }
     .pay-card   { background:#ede9fe; color:#5b21b6; }
     .pay-credit { background:#fef3c7; color:#92400e; }
+    .pay-online_transfer { background:#e0f2fe; color:#0369a1; }
     .pay-badge  { display:inline-flex; align-items:center; gap:4px; border-radius:20px; padding:4px 12px; font-size:12px; font-weight:700; }
 
     .status-completed { background:#d1fae5; color:#065f46; border:1px solid #a7f3d0; }
@@ -148,21 +149,23 @@
                 <span class="val">
                     @php
                         $badgeClass = match($sale->payment_method) {
-                            'cash'   => 'pay-cash',
-                            'card'   => 'pay-card',
-                            'credit' => 'pay-credit',
-                            default  => 'pay-cash',
+                            'cash'            => 'pay-cash',
+                            'card'            => 'pay-card',
+                            'credit'          => 'pay-credit',
+                            'online_transfer' => 'pay-online_transfer',
+                            default           => 'pay-cash',
                         };
                         $badgeIcon = match($sale->payment_method) {
-                            'cash'   => '💵',
-                            'card'   => '💳',
-                            'credit' => '📋',
-                            default  => '💰',
+                            'cash'            => '💵',
+                            'card'            => '💳',
+                            'credit'          => '📋',
+                            'online_transfer' => '🏦',
+                            default           => '💰',
                         };
                     @endphp
                     <span class="pay-badge {{ $badgeClass }}">
                         {{ $badgeIcon }}
-                        {{ strtoupper($sale->payment_method) }}
+                        {{ strtoupper(str_replace('_', ' ', $sale->payment_method)) }}
                     </span>
                 </span>
             </div>
